@@ -22,7 +22,7 @@
         var: server_hostname.stdout
         
     - name: Получение списка пользователей
-      shell: cut -d: -f1 /etc/passwd
+      shell: 'cut -d: -f1 /etc/passwd'
       register: all_users  # Сохраняем список пользователей
       
     - name: Показать список пользователей
