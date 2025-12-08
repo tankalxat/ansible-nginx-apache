@@ -1,0 +1,40 @@
+---
+- name: Системные проверки сервера
+  hosts: all
+  become: no  # Не требуется повышение привилегий
+  gather_facts: yes  # Собираем факты о системе
+  
+  tasks:
+    - name: Проверка текущего пользователя
+      shell: whoami
+      register: current_user  # Сохраняем результат
+      
+    - name: Показать результат whoami
+      debug:
+        var: current_user.stdout
+        
+    - name: Проверка имени хоста
+      shell: hostname
+      register: server_hostname  # Сохраняем результат
+      
+    - name: Показать имя хоста
+      debug:
+        var: server_hostname.stdout
+        
+    - name: Получение списка пользователей
+      shell: cut -d: -f1 /etc/passwd
+      register: all_users  # Сохраняем список пользователей
+      
+    - name: Показать список пользователей
+      debug:
+        var: all_users.stdout_lines
+        
+    - name: Получение информации о правах пользователей
+      shell: |
+        awk -F: '{print $1, $3, $4}' /etc/passwd |
+        column -t
+      register: user_permissions  # Сохраняем информацию о правах
+      
+    - name: Показать права пользователей
+      debug:
+        var: user_permissions.stdout
