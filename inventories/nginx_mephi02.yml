@@ -2,5 +2,7 @@
 all:
   hosts:
     pc-u-mephi02:
-      ansible_host: 192.168.0.202
+      ansible_host:
+    vars:
+      hello_mgs: 'Hello tankalxat34!'
   
