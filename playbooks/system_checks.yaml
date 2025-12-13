@@ -5,6 +5,9 @@
   gather_facts: yes  # Собираем факты о системе
   
   tasks:
+    - name: Вывести сообщение
+      shell: echo '{{ hello_mgs }}'
+      
     - name: Проверка текущего пользователя
       shell: whoami
       register: current_user  # Сохраняем результат
