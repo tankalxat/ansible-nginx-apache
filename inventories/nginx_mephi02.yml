@@ -2,6 +2,6 @@
 all:
   hosts:
     pc-u-mephi02:
-    vars:
-      hello_mgs: 'Hello tankalxat34!'
+  vars:
+    hello_mgs: 'Hello tankalxat34!'
   
