@@ -1,0 +1,6 @@
+---
+all:
+  hosts:
+    pc-u-mephi02:
+  vars:
+    msg: 'Hello world!'

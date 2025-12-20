@@ -1,0 +1,9 @@
+---
+- name: Инсталляция Apache
+  hosts: all
+  become: yes
+  become_user: root
+  gather_facts: yes
+
+  roles:
+    - setup-apache
