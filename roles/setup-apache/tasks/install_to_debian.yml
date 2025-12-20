@@ -1,7 +1,7 @@
 ---
 - name: (Debian) Установка Apache2
   apt:
-    package: Apache2
+    package: apache2
     state: present
 
 - name: Проверка версии Apache2

@@ -33,4 +33,42 @@
 - name: (RedHat) Начало установки
   include_tasks: install_to_redhat.yml
   when: ansible_facts['os_family'] == 'RedHat'
-  
+
+# общие задачи после установки Apache2
+- name: Модификация /etc/hosts
+  shell: |
+    echo "127.0.0.1 {{ sitename }} www.{{ sitename }}" >> /etc/hosts
+
+- name: Проверка работы Apache2
+  uri:
+    url: "http://{{ sitename }}/"
+    method: GET
+    status_code: 200
+    timeout: 10
+    validate_certs: no
+  register: http_check
+  ignore_errors: yes
+
+- name: Запрос для получения html кода страницы
+  shell: |
+    curl http://127.0.0.1
+  register: http_check_html
+  ignore_errors: yes
+
+- name: Запрос для получения html несуществующей страницы
+  shell: |
+    curl http://127.0.0.1/nullpage
+  register: http_check_html_404
+  ignore_errors: yes
+
+- name: Результаты проверки
+  debug:
+    var: http_check
+
+- name: Результаты запроса на главную страницу
+  debug:
+    var: http_check_html.stdout_lines
+
+- name: Результаты запроса на несуществующую страницу
+  debug:
+    var: http_check_html_404.stdout_lines
