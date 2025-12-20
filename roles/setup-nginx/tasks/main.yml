@@ -44,15 +44,6 @@
     group: root
     mode: '0644'
 
-- name: Копирование конфига {{ sitename }} статического сайта
-  copy:
-    src: files/nginx.ola.local.conf
-    dest: /etc/nginx/sites-available/{{ sitename }}.conf
-    owner: root
-    group: root
-    mode: '0644'
-    backup: yes
-
 - name: Копирование стартовой страницы сайта {{ sitename }}
   copy:
     src: files/index.html
