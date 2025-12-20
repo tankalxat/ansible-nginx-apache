@@ -45,12 +45,17 @@
     mkdir -p /var/www/{{ sitename }}/html >> /dev/null 2>&1
   ignore_errors: yes
 
-
 - name: Удаление сайта default
   file:
     path: /etc/nginx/sites-enabled/default
     state: absent
-  when: remove_default_site | default(false)
+  when: remove_default_site | default(true)
+
+- name: Удаление html страницы сайта default
+  file:
+    path: /var/www/html/
+    state: absent
+  when: remove_default_site | default(true)
 
 - name: Копирование nginx.conf из шаблона
   template:
@@ -123,6 +128,26 @@
   register: http_check
   ignore_errors: yes
 
-- name: Вывод результата проверки
+- name: Запрос для получения html кода страницы
+  shell: |
+    curl http://127.0.0.1
+  register: http_check_html
+  ignore_errors: yes
+
+- name: Запрос для получения html несуществующей страницы
+  shell: |
+    curl http://127.0.0.1/nullpage
+  register: http_check_html_404
+  ignore_errors: yes
+
+- name: Результаты проверки
   debug:
     var: http_check
+
+- name: Результаты запроса на главную страницу
+  debug:
+    var: http_check_html
+
+- name: Результаты запроса на несуществующую страницу
+  debug:
+    var: http_check_html_404
