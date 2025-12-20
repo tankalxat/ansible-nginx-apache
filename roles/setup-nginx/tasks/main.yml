@@ -47,7 +47,7 @@
 
 - name: Удаление сайта default
   shell: |
-    rm -f /etc/nginx/sites-available/default
+    rm -f /etc/nginx/sites-enabled/default
     rm -rf /var/www/html
   when: remove_default_site | default(true)
 
