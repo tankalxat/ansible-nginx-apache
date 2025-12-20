@@ -40,8 +40,8 @@
   shell: |
     mkdir -p /etc/nginx >> /dev/null 2>&1
     mkdir -p /var/log/nginx/ >> /dev/null 2>&1
+    mkdir -p /etc/nginx/sites-enabled/ >> /dev/null 2>&1
     mkdir -p /etc/nginx/sites-available/{{ sitename }} >> /dev/null 2>&1
-    mkdir -p /etc/nginx/sites-enabled/{{ sitename }} >> /dev/null 2>&1
     mkdir -p /var/www/{{ sitename }}/html >> /dev/null 2>&1
   ignore_errors: yes
 
