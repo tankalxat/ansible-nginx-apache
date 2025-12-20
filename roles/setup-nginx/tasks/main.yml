@@ -78,6 +78,12 @@
   shell: |
     nginx -t
 
+- name: Бекап конфигурации
+  shell: |
+    timestamp=$(date +"%Y-%m-%d_%H-%M-%S")
+    mkdir /etc/nginx/backup-nginx >> /dev/null 2>&1
+    cp /etc/nginx/nginx.conf /etc/nginx/backup-nginx/nginx_${timestamp}.conf
+
 - name: Модификация /etc/hosts
   shell: |
     echo "127.0.0.1 {{ sitename }} www.{{ sitename }}" >> /etc/hosts
