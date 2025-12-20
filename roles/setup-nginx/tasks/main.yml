@@ -7,3 +7,97 @@
 - name: Проверить os_family
   debug:
     var: ansible_facts['os_family']
+
+- name: (Debian) Обновление пакетов
+  shell: |
+    apt update && apt upgrade -y
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: (RedHat) Обновление пакетов
+  shell: |
+    dnf update && dnf upgrade -y
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: (Debian) Инсталляция Nginx
+  apt:
+    name: nginx
+    state: present
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: (RedHat) Инсталляция Nginx
+  yum:
+    name: nginx
+    state: present
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: (Debian) Внесение разрешений в браундмауэр
+  shell: |
+    ufw enable; ufw allow 22/tcp; ufw allow 80/tcp; systemctl restart ufw.service
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: (RedHat) Внесение разрешений в браундмауэр
+  shell: |
+    systemctl enable --now firewalld; firewall-cmd --zone=public --add-port=80/tcp --permanent; firewall-cmd --reload
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Настройка конфига из шаблона
+  template:
+    src: templates/nginx.conf.j2
+    dest: /etc/nginx/nginx.conf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Копирование конфига {{ sitename }} статического сайта
+  copy:
+    src: files/nginx.ola.local.conf
+    dest: /etc/nginx/sites-available/{{ sitename }}.conf
+    owner: root
+    group: root
+    mode: '0644'
+    backup: yes
+
+- name: Копирование стартовой страницы сайта {{ sitename }}
+  copy:
+    src: files/index.html
+    dest: /var/www/{{ sitename }}/html/index.html
+    owner: root
+    group: root
+    mode: '0644'
+    backup: yes
+
+- name: Активация конфигурации сайта {{ sitename }} через симлинк
+  file:
+    path: /etc/nginx/sites-enabled/{{ sitename }}
+    src: /etc/nginx/sites-available/{{ sitename }}
+    state: link
+    owner: root
+    group: root
+
+- name: Проверка синтаксиса конфигурации
+  shell: |
+    nginx -t
+
+- name: Модификация /etc/hosts
+  shell: |
+    echo "127.0.0.1 {{ sitename }} www.{{ sitename }}" >> /etc/hosts
+  
+- name: Запуск службы Nginx и включение автозапуска
+  service:
+    name: nginx
+    state: started
+    enabled: yes
+
+- name: Проверка работы nginx
+  uri:
+    url: "http://{{ sitename }}/"
+    method: GET
+    status_code: 200
+    timeout: 10
+    validate_certs: no
+  register: http_check
+  ignore_errors: yes
+
+- name: Вывод результата проверки
+  debug:
+    var: http_check

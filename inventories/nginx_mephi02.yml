@@ -3,5 +3,5 @@ all:
   hosts:
     pc-u-mephi02:
   vars:
-    hello_mgs: 'Hello tankalxat34!'
+    sitename: "tankalxat.ola.local"
   

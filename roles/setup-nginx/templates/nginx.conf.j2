@@ -1,0 +1,17 @@
+server {
+    listen 80;
+    listen [::]:80;
+
+    server_name {{ sitename }} www.{{ sitename }};
+    
+    root /var/www/{{ sitename }}/html;
+    index index.html index.htm;
+    
+    location / {
+        try_files $uri $uri/ =404;
+    }
+    
+    # Логи
+    access_log /var/log/nginx/{{ sitename }}.access.log;
+    error_log /var/log/nginx/{{ sitename }}.error.log;
+}
