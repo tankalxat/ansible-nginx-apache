@@ -1,0 +1,70 @@
+#
+# Основные настройки Apache (RHEL)
+# /etc/httpd/conf/httpd.conf
+#
+
+# Глобальные настройки сервера
+ServerName {{ sitename }}
+ServerRoot "/etc/httpd"
+PidFile /var/run/httpd/httpd.pid
+Timeout 300
+KeepAlive On
+MaxKeepAliveRequests 100
+KeepAliveTimeout 5
+
+# Мультипроцессорный модуль (MPM)
+<IfModule mpm_prefork_module>
+    StartServers             5
+    MinSpareServers          5
+    MaxSpareServers         10
+    MaxRequestWorkers      150
+    MaxConnectionsPerChild   0
+</IfModule>
+
+# Файлы журналов
+ErrorLog /var/log/httpd/error_log
+LogLevel warn
+
+# Модули
+# В RHEL модули подключаются через LoadModule в основном конфиге
+# или через файлы в /etc/httpd/conf.modules.d/
+IncludeOptional conf.modules.d/*.conf
+
+# Порты
+Listen 80
+
+# Корневая директория и доступ
+<Directory />
+    Options FollowSymLinks
+    AllowOverride None
+    Require all denied
+</Directory>
+
+# Директория /var/www
+<Directory "/var/www">
+    Options Indexes FollowSymLinks
+    AllowOverride None
+    Require all granted
+</Directory>
+
+# AccessFileName - имя файла для .htaccess
+AccessFileName .htaccess
+
+# Блокировка доступа к файлам, начинающимся с .
+<FilesMatch "^\.ht">
+    Require all denied
+</FilesMatch>
+
+# Настройки журналирования
+LogFormat "%v:%p %h %l %u %t \"%r\" %>s %O \"%{Referer}i\" \"%{User-Agent}i\"" vhost_combined
+LogFormat "%h %l %u %t \"%r\" %>s %O \"%{Referer}i\" \"%{User-Agent}i\"" combined
+LogFormat "%h %l %u %t \"%r\" %>s %O" common
+LogFormat "%{Referer}i -> %U" referer
+LogFormat "%{User-agent}i" agent
+
+
+CustomLog /var/log/httpd/access_log combined
+
+
+# Включение дополнительных конфигураций
+IncludeOptional conf.d/*.conf

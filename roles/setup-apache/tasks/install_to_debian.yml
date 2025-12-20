@@ -21,7 +21,7 @@
 
 - name: Копируем конфигурацию Apache2 из шаблона
   template:
-    src: templates/debian.apache2.conf.j2
+    src: templates/apache2.conf.j2
     dest: /etc/apache2/apache2.conf
     owner: root
     group: root
@@ -63,9 +63,9 @@
 
 - name: Активируем веб-сайт {{ sitename }}
   shell: |
-    a2ensite {{ sitename }}.conf
+    apache2ctl configtest && a2ensite {{ sitename }}.conf
 
-- name: Перезагружаем Apache2
+- name: Перечитаем конфигурацию Apache2
   service:
     name: apache2
     state: reloaded

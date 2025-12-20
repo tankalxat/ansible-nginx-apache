@@ -1,0 +1,98 @@
+- name: (RHEL) Установка Apache
+  vars:
+    apache_package: "{{ 'httpd' if ansible_facts['distribution_major_version']|int < 9 else 'httpd' }}"
+    apache_service: httpd
+    apache_conf_dir: /etc/httpd/conf
+    apache_sites_available: /etc/httpd/conf.d
+    apache_sites_enabled: /etc/httpd/conf.d  # В RHEL обычно используют conf.d/
+    apache_log_dir: /var/log/httpd
+    www_root: /var/www
+  tasks:
+
+    - name: Установить Apache
+      package:
+        name: "{{ apache_package }}"
+        state: present
+      notify: restart apache  # См. handlers ниже
+
+    - name: Проверить версию Apache
+      command: httpd -v
+      register: apache_version
+
+    - debug:
+        var: apache_version.stdout
+
+    - name: Создать файловую структуру
+      file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0755'
+      loop:
+        - "{{ www_root }}/{{ sitename }}/public_html"
+        - "{{ apache_sites_available }}"
+
+    - name: Скопировать основную конфигурацию Apache из шаблона
+      template:
+        src: templates/rhel.apache2.conf.j2
+        dest: "{{ apache_conf_dir }}/httpd.conf"
+        owner: root
+        group: root
+        mode: '0644'
+      notify: restart apache
+
+    - name: Скопировать конфигурацию сайта {{ sitename }} из шаблона
+      template:
+        src: templates/site.conf.j2
+        dest: "{{ apache_sites_available }}/{{ sitename }}.conf"
+        owner: root
+        group: root
+        mode: '0644'
+      notify: reload apache
+
+    - name: Скопировать веб‑страницу {{ sitename }} из шаблона
+      template:
+        src: templates/index.html.j2
+        dest: "{{ www_root }}/{{ sitename }}/public_html/index.html"
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Скопировать страницу 404 {{ sitename }} из шаблона
+      template:
+        src: templates/404.html.j2
+        dest: "{{ www_root }}/{{ sitename }}/public_html/404.html"
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Настроить Listen в основной конфигурации
+      lineinfile:
+        path: "{{ apache_conf_dir }}/httpd.conf"
+        line: "Listen 80"
+        insertafter: "^# Listen:"
+        state: present
+      notify: restart apache
+
+    - name: Удалить дефолтный сайт (если требуется)
+      file:
+        path: /etc/httpd/conf.d/welcome.conf  # CentOS/RHEL: дефолтная страница
+        state: absent
+      when: remove_default_site | default(true)
+      notify: reload apache
+
+    - name: Перечитать конфигурацию Apache
+      service:
+        name: "{{ apache_service }}"
+        state: reloaded
+        enabled: yes
+
+  handlers:
+    - name: restart apache
+      service:
+        name: "{{ apache_service }}"
+        state: restarted
+
+    - name: reload apache
+      service:
+        name: "{{ apache_service }}"
+        state: reloaded
