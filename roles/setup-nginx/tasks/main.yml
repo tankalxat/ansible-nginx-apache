@@ -39,12 +39,13 @@
 - name: Создание файловой структуры
   shell: |
     mkdir -p /etc/nginx >> /dev/null 2>&1
-    mkdir -p /etc/nginx/sites-available/ >> /dev/null 2>&1
-    mkdir -p /etc/nginx/sites-enabled/ >> /dev/null 2>&1
+    mkdir -p /var/log/nginx/ >> /dev/null 2>&1
+    mkdir -p /etc/nginx/sites-available/{{ sitename }} >> /dev/null 2>&1
+    mkdir -p /etc/nginx/sites-enabled/{{ sitename }} >> /dev/null 2>&1
     mkdir -p /var/www/{{ sitename }}/html >> /dev/null 2>&1
   ignore_errors: yes
 
-- name: Настройка конфига из шаблона
+- name: Настройка главного конфига nginx из шаблона
   template:
     src: templates/nginx.conf.j2
     dest: /etc/nginx/nginx.conf
@@ -52,7 +53,7 @@
     group: root
     mode: '0644'
 
-- name: Копирование стартовой страницы сайта {{ sitename }}
+- name: Копирование стартовой страницы {{ sitename }}
   copy:
     src: files/index.html
     dest: /var/www/{{ sitename }}/html/index.html
@@ -61,7 +62,7 @@
     mode: '0644'
     backup: yes
 
-- name: Активация конфигурации сайта {{ sitename }} через симлинк
+- name: Активация конфигурации {{ sitename }} через симлинк
   file:
     path: /etc/nginx/sites-enabled/{{ sitename }}
     src: /etc/nginx/sites-available/{{ sitename }}
