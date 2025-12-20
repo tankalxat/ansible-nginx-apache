@@ -9,14 +9,14 @@ server {
     index index.html index.htm;
     
     # Редирект на 404.html при ошибке 404
-    error_page 404 /404.html;
+    error_page 404 404.html;
     
     location / {
         try_files $uri $uri/ =404;
     }
     
     # Защита страницы 404 от прямого доступа
-    location = /404.html {
+    location = 404.html {
         internal;
     }
     
