@@ -24,15 +24,8 @@
     systemctl enable --now firewalld; firewall-cmd --zone=public --add-port=80/tcp --permanent; firewall-cmd --reload
   when: ansible_facts['os_family'] == 'RedHat'
 
-# поскольку процессы установки и настройки на разных видах ОС отличаются
-# сделал две разных ветки
 - name: (Debian) Начало установки
   include_tasks: install_to_debian.yml
-  when: ansible_facts['os_family'] == 'Debian'
-
-- name: (RedHat) Начало установки
-  include_tasks: install_to_redhat.yml
-  when: ansible_facts['os_family'] == 'RedHat'
 
 # общие задачи после установки Apache2
 - name: Модификация /etc/hosts
