@@ -1,2 +1,5 @@
 ---
 # tasks file for setup-nginx
+- name: Показать собранные факты
+  debug:
+    var: ansible_facts
