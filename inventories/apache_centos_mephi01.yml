@@ -1,7 +1,7 @@
 ---
 all:
   hosts:
-    pc-u-mephi02:
+    pc-c-mephi01:
   vars:
     # название сайта любое
     sitename: 'tankalxat-apache.ola.local'
