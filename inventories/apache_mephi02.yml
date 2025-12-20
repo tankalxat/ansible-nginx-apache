@@ -3,5 +3,13 @@ all:
   hosts:
     pc-u-mephi02:
   vars:
+    # название сайта любое
     sitename: 'tankalxat-apache.ola.local'
+
+    # пропускать ли обновление пакетов
+    # по умолчанию false
     skip_upgrade: false
+
+    # удалять ли дефолтный сайт
+    # по умолчанию yes
+    remove_default_site: yes
