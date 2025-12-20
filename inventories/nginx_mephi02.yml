@@ -7,3 +7,4 @@ all:
     create_error_pages: yes
     remove_default_site: yes
     rewrite_main_conf: yes
+    skip_upgrade: yes
