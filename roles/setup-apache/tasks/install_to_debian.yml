@@ -49,7 +49,7 @@
 
 - name: Отключаем сайт default
   shell: |
-    rm -f /etc/apache2/000-default.conf
+    rm -f /etc/apache2/sites-enabled/000-default.conf
     rm -rf /var/www/html
   when: remove_default_site | default(true)
 
