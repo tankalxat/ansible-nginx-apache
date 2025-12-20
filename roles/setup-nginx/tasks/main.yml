@@ -93,9 +93,9 @@
     owner: root
     group: root
 
-- name: Проверка синтаксиса конфигурации
+- name: Проверка и перечитка конфигурации
   shell: |
-    nginx -t
+    nginx -t && nginx -s reload
 
 - name: Бекап конфигурации
   shell: |
