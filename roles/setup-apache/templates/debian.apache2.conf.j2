@@ -28,12 +28,6 @@ IncludeOptional mods-enabled/*.load
 IncludeOptional mods-enabled/*.conf
 
 # Порты
-Listen 80
-<IfModule ssl_module>
-    Listen 443
-</IfModule>
-
-# Директивы для файлов конфигурации
 Include ports.conf
 
 # Корневая директория и доступ
