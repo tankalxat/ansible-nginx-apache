@@ -41,20 +41,14 @@
     mkdir -p /etc/nginx >> /dev/null 2>&1
     mkdir -p /var/log/nginx/ >> /dev/null 2>&1
     mkdir -p /etc/nginx/sites-enabled/ >> /dev/null 2>&1
-    mkdir -p /etc/nginx/sites-available/{{ sitename }} >> /dev/null 2>&1
+    mkdir -p /etc/nginx/sites-available/ >> /dev/null 2>&1
     mkdir -p /var/www/{{ sitename }}/html >> /dev/null 2>&1
   ignore_errors: yes
 
 - name: Удаление сайта default
-  file:
-    path: /etc/nginx/sites-enabled/default
-    state: absent
-  when: remove_default_site | default(true)
-
-- name: Удаление html страницы сайта default
-  file:
-    path: /var/www/html/
-    state: absent
+  shell: |
+    rm -f /etc/nginx/sites-available/default
+    rm -rf /var/www/html
   when: remove_default_site | default(true)
 
 - name: Копирование nginx.conf из шаблона
