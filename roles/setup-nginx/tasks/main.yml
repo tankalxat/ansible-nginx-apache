@@ -1,9 +1,5 @@
 ---
 # tasks file for setup-nginx
-- name: Показать собранные факты
-  debug:
-    var: ansible_facts
-
 - name: Проверить os_family
   debug:
     var: ansible_facts['os_family']
