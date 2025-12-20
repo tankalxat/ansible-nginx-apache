@@ -3,8 +3,21 @@ all:
   hosts:
     pc-u-mephi02:
   vars:
+    # имя сайта
     sitename: "tankalxat.ola.local"
+    
+    # создавать ли страницу 404
+    # по умолчанию yes
     create_error_pages: yes
+    
+    # удалять ли дефолтный сайт
+    # по умолчанию yes
     remove_default_site: yes
+    
+    # перезаписать ли главный конфиг
+    # по умолчанию yes
     rewrite_main_conf: yes
+
+    # пропустить ли обновление пакетов
+    # по умолчанию false
     skip_upgrade: yes

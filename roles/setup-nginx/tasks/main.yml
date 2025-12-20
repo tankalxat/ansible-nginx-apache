@@ -141,8 +141,8 @@
 
 - name: Результаты запроса на главную страницу
   debug:
-    var: http_check_html
+    var: http_check_html.stdout_lines
 
 - name: Результаты запроса на несуществующую страницу
   debug:
-    var: http_check_html_404
+    var: http_check_html_404.stdout_lines
