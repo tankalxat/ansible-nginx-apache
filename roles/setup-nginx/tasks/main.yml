@@ -64,6 +64,15 @@
     owner: root
     group: root
     mode: '0644'
+  when: rewrite_main_conf | default(false)
+
+- name: Копирование стартовой страницы {{ sitename }} из шаблона
+  template:
+    src: templates/index.html.j2
+    dest: /var/www/{{ sitename }}/html/index.html
+    owner: root
+    group: root
+    mode: '0644'
 
 - name: Копирование страницы 404 Not Found {{ sitename }} из шаблона
   template:
@@ -73,14 +82,6 @@
     group: root
     mode: '0644'
   when: create_error_pages | default(true)
-
-- name: Копирование стартовой страницы {{ sitename }} из шаблона
-  template:
-    src: templates/index.html.j2
-    dest: /var/www/{{ sitename }}/html/index.html
-    owner: root
-    group: root
-    mode: '0644'
 
 - name: Копирование конфигурации {{ sitename }} из шаблона
   template:
