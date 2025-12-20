@@ -36,6 +36,14 @@
     systemctl enable --now firewalld; firewall-cmd --zone=public --add-port=80/tcp --permanent; firewall-cmd --reload
   when: ansible_facts['os_family'] == 'RedHat'
 
+- name: Создание файловой структуры
+  shell: |
+    mkdir -p /etc/nginx >> /dev/null 2>&1
+    mkdir -p /etc/nginx/sites-available/ >> /dev/null 2>&1
+    mkdir -p /etc/nginx/sites-enabled/ >> /dev/null 2>&1
+    mkdir -p /var/www/{{ sitename }}/html >> /dev/null 2>&1
+  ignore_errors: yes
+
 - name: Настройка конфига из шаблона
   template:
     src: templates/nginx.conf.j2
