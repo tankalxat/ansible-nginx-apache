@@ -3,4 +3,5 @@ all:
   hosts:
     pc-u-mephi02:
   vars:
-    msg: 'Hello world!'
+    sitename: 'tankalxat-apache.ola.local'
+    skip_upgrade: false

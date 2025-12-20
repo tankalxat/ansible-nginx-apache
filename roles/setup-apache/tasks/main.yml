@@ -1,2 +1,36 @@
 ---
 # tasks file for setup-apache
+- name: Проверить os_family
+  debug:
+    var: ansible_facts['os_family']
+
+- name: (Debian) Обновление пакетов
+  shell: |
+    apt update && apt upgrade -y
+  when: not skip_upgrade and ansible_facts['os_family'] == 'Debian'
+
+- name: (RedHat) Обновление пакетов
+  shell: |
+    dnf update && dnf upgrade -y
+  when: not skip_upgrade and ansible_facts['os_family'] == 'RedHat'
+
+- name: (Debian) Внесение разрешений в браундмауэр
+  shell: |
+    ufw enable; ufw allow 'Apache Full'; ufw allow 22/tcp; ufw status
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: (RedHat) Внесение разрешений в браундмауэр
+  shell: |
+    systemctl enable --now firewalld; firewall-cmd --zone=public --add-port=80/tcp --permanent; firewall-cmd --reload
+  when: ansible_facts['os_family'] == 'RedHat'
+
+# поскольку процессы установки и настройки на разных видах ОС отличаются
+# сделал две разных ветки
+- name: (Debian) Начало установки
+  include_tasks: install_to_debian.yml
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: (RedHat) Начало установки
+  include_tasks: install_to_redhat.yml
+  when: ansible_facts['os_family'] == 'RedHat'
+  

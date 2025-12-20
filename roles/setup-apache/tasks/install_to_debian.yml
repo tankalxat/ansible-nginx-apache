@@ -1,0 +1,54 @@
+---
+- name: (Debian) Установка Apache2
+  apt:
+    package: Apache2
+    state: present
+
+- name: Проверка версии Apache2
+  shell: |
+    apache2 -v
+  register: apache2_version
+
+- debug:
+    var: apache2_version
+
+- name: Создаем файловую структуру
+  shell: |
+    mkdir -p /var/www/{{ sitename }}/public_html >> /dev/null 2>&1
+    mkdir -p /etc/apache2/sites-available >> /dev/null 2>&1
+    mkdir -p /etc/apache2/sites-enabled >> /dev/null 2>&1
+  ignore_errors: yes
+
+- name: Копируем конфигурацию Apache2 из шаблона
+  template:
+    src: templates/debian.apache2.conf.j2
+    dest: /etc/apache2/apache2.conf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Копируем конфигурацию сайта {{ sitename }} из шаблона
+  template:
+    src: templates/site.conf.j2
+    dest: /etc/apache2/sites-available/{{ sitename }}.conf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Копируем веб-страницу {{ sitename }} из шаблона
+  template:
+    src: templates/index.html.j2
+    dest: /var/www/{{ sitename }}/public_html/index.html
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Активируем веб-сайт {{ sitename }}
+  shell: |
+    a2ensite {{ sitename }}.conf
+
+- name: Перезагружаем Apache2
+  service:
+    name: apache2
+    state: reloaded
+    enabled: yes
