@@ -45,7 +45,7 @@
 
 - name: Устанавливаем один порт в ports.conf
   shell: |
-    cat "Listen 80" > /etc/apache2/ports.conf
+    echo "Listen 80" > /etc/apache2/ports.conf
 
 - name: Активируем веб-сайт {{ sitename }}
   shell: |
