@@ -87,8 +87,8 @@
 
 - name: Активация {{ sitename }} через симлинк
   file:
-    path: /etc/nginx/sites-enabled/{{ sitename }}
-    src: /etc/nginx/sites-available/{{ sitename }}
+    path: /etc/nginx/sites-enabled/{{ sitename }}.conf
+    src: /etc/nginx/sites-available/{{ sitename }}.conf
     state: link
     owner: root
     group: root
